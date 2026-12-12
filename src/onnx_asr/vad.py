@@ -76,6 +76,9 @@ class AudioStream(Iterator[AudioChunk]):
         An overlap-only remainder does not create an extra window.
         Windows are views; consume them before advancing the iterator.
         """
+        if not 0 < hop_size <= window_size:
+            msg = "Expected 0 < hop_size <= window_size."
+            raise ValueError(msg)
         buffer = np.empty((len(self.lengths), window_size), dtype=np.float32)
         overlap = window_size - hop_size
         start = filled = last_end = 0

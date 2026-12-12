@@ -313,3 +313,11 @@ def test_pyannote_hamming_overlap_preserves_completed_rows_and_excludes_extended
     np.testing.assert_allclose(actual[0, 589:591], 0.8, atol=1e-7)
     # The second row ends at the first window: future windows cannot change it.
     np.testing.assert_allclose(actual[1, :591], 0.2, atol=1e-7)
+
+
+@pytest.mark.parametrize(("window_size", "hop_size"), [(0, 1), (4, 0), (4, -1), (4, 5)])
+def test_windows_reject_invalid_sizes_before_reading(window_size: int, hop_size: int) -> None:
+    stream = AudioStream([], batch_size=1)
+    with pytest.raises(ValueError, match="hop_size"):
+        next(stream.windows(window_size, hop_size))
+    assert not stream.ended.any()
